@@ -18,7 +18,7 @@ Think of it as a personal Instagram with no public feed, no algorithm, and no st
 - The app is a **single HTML file** you host for free on GitHub Pages or Netlify
 - Photos live in your **Google Photos** library and a designated **Google Drive** folder — nothing is uploaded to any third-party server
 - Diary entries (date, title, caption, photo list) are stored in a **Google Sheet** you own
-- Access is controlled by a guest list — a simple column of Gmail addresses in the same spreadsheet
+- Access is controlled by a member list — a simple column of Gmail addresses in the same spreadsheet
 - Everything runs in the browser — no backend, no database, no monthly cost
 
 ---
@@ -29,9 +29,9 @@ Think of it as a personal Instagram with no public feed, no algorithm, and no st
 - 🔍 Fullscreen viewer — tap any entry to see all its photos, swipe or use arrow keys to navigate
 - ✍️ Diary text — each entry has a title and a caption with no character limit
 - 📱 Mobile-first — works on any phone, tablet, or desktop browser
-- 🌙 Dark / light mode — owner sets the theme, guests see the same
-- 🔒 Google sign-in — guests authenticate with their Google account, verified against your list
-- 👁️ Read-only for guests — no like, comment, edit, or share controls exist for guests
+- 🌙 Dark / light mode — owner sets the theme, members see the same
+- 🔒 Google sign-in — members authenticate with their Google account, verified against your list
+- 👁️ Read-only for members — no like, comment, edit, or share controls exist for members
 - ♾️ Any image source — pick from your camera roll, or paste any public URL including GIFs
 - 🔄 Lazy loading — first 100 entries load immediately, older ones load on demand
 
@@ -39,7 +39,7 @@ Think of it as a personal Instagram with no public feed, no algorithm, and no st
 
 ## Who can access what
 
-| | Owner | Guest | Stranger |
+| | Owner | Member | Stranger |
 |---|---|---|---|
 | View diary | ✅ | ✅ | ❌ |
 | Add / edit / delete entries | ✅ | ❌ | ❌ |
@@ -47,7 +47,7 @@ Think of it as a personal Instagram with no public feed, no algorithm, and no st
 | Access Drive folder | ✅ | ❌ | ❌ |
 | Access Google Sheet | ✅ | ❌ | ❌ |
 
-Guests sign in with Google. The app verifies their Gmail against your guest list. If their address is not in the list, they are denied — no exceptions.
+Members sign in with Google. The app verifies their Gmail against your member list. If their address is not in the list, they are denied — no exceptions.
 
 ---
 
@@ -68,7 +68,7 @@ travel-diary.html      → travel memories, shared with friends
 - Vanilla HTML / CSS / JavaScript — no frameworks, no build step
 - Google Identity Services — OAuth 2.0 sign-in
 - Google Photos Library API — camera roll picker
-- Google Sheets API — diary entry storage and guest list
+- Google Sheets API — diary entry storage and member list
 - Google Drive API — diary photo folder
 - GitHub Pages or Netlify — static file hosting
 
@@ -79,12 +79,12 @@ travel-diary.html      → travel memories, shared with friends
 Full instructions are in `SETUP_GUIDE.md`. The short version:
 
 1. Create a Google Cloud project and enable three APIs (Photos, Sheets, Drive)
-2. Set up OAuth and add your guests to the Test Users list
-3. Create a Google Spreadsheet with two tabs: `Guests` and `Posts`
+2. Set up OAuth and add your members to the Test Users list
+3. Create a Google Spreadsheet with two tabs: `Members` and `Posts`
 4. Create a dedicated Google Drive folder for diary photos
 5. Fill in the config block at the top of `photodiary.html`
 6. Upload to GitHub Pages (public, free) or Netlify (private repo, free)
-7. Share the URL with your guests
+7. Share the URL with your members
 
 ---
 
@@ -106,9 +106,9 @@ Fill in your values, save, and upload. That is the entire configuration.
 
 ---
 
-## Managing guests
+## Managing members
 
-Open your Google Sheet → **Guests** tab.
+Open your Google Sheet → **Members** tab.
 One Gmail address per row. No header needed.
 
 ```
@@ -118,16 +118,16 @@ uncle.park@gmail.com
 ```
 
 Add a row to invite someone. Delete a row to revoke access.
-Changes take effect on the guest's next sign-in.
+Changes take effect on the member's next sign-in.
 
 ---
 
 ## Security model
 
-- Guests authenticate via Google — their identity is verified by Google, not by the app
+- Members authenticate via Google — their identity is verified by Google, not by the app
 - No passwords are stored anywhere
-- Photos in the diary folder are served through the owner's session token — guests never receive a token or a reusable URL
-- The only risk: a guest could copy a temporary image URL during their session, which expires within one hour
+- Photos in the diary folder are served through the owner's session token — members never receive a token or a reusable URL
+- The only risk: a member could copy a temporary image URL during their session, which expires within one hour
 - Strangers who find the app URL see only a sign-in screen and are blocked by Google if they try
 
 ---
@@ -135,7 +135,7 @@ Changes take effect on the guest's next sign-in.
 ## Requirements
 
 - A Google account (the owner's account — where your Google Photos live)
-- Guests need a Google account (any Gmail address)
+- Members need a Google account (any Gmail address)
 - A free GitHub or Netlify account for hosting
 - A modern browser (Chrome, Safari, Firefox, Edge)
 - No coding knowledge required beyond filling in the config block

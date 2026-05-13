@@ -11,7 +11,7 @@ After this the app runs entirely in your browser with no server and no monthly c
 2. Create your Spreadsheet and Drive folder (~5 minutes)
 3. Fill in the config block in the HTML file (~2 minutes)
 4. Put the file online — GitHub Pages or Netlify (~5 minutes)
-5. Share the link with guests
+5. Share the link with members
 
 For multiple diaries (kids, travel, etc.) — repeat steps 2–4 with a new copy of the file.
 
@@ -49,7 +49,7 @@ This controls who can sign in to your app.
 1. Left sidebar: **APIs & Services → OAuth consent screen**
 2. Choose **External** → **Create**
 3. Fill in these fields:
-   - **App name**: `Family Photo Diary` (guests will see this name)
+   - **App name**: `Family Photo Diary` (members will see this name)
    - **User support email**: your Gmail address
    - **Developer contact email**: your Gmail address
 4. Click **Save and Continue**
@@ -57,7 +57,7 @@ This controls who can sign in to your app.
 6. On the **Test users** step:
    - Click **Add Users**
    - Add your own Gmail address
-   - Add the Gmail address of every guest who will view the diary
+   - Add the Gmail address of every member who will view the diary
    - Click **Add** → **Save and Continue**
 7. Click **Back to Dashboard**
 
@@ -67,7 +67,7 @@ This controls who can sign in to your app.
 > to proceed. It is completely safe — "unsafe" just means Google hasn't reviewed the app,
 > not that anything harmful will happen.
 
-> **Adding guests later:** Come back to this screen any time →
+> **Adding members later:** Come back to this screen any time →
 > Test users → Add Users. Remove access by deleting someone from the list.
 
 ---
@@ -101,16 +101,16 @@ This is the key that lets the app talk to Google.
 
 The spreadsheet needs two tabs:
 
-**Tab 1 — Guests list**
-- Right-click the default tab at the bottom → **Rename** → type `Guests`
+**Tab 1 — Members list**
+- Right-click the default tab at the bottom → **Rename** → type `Members`
 - In column A, add one Gmail address per row — no header needed:
   ```
   grandma@gmail.com
   cousin.jiho@gmail.com
   uncle.park@gmail.com
   ```
-- To add a guest later: add their Gmail in a new row
-- To remove a guest: delete their row
+- To add a member later: add their Gmail in a new row
+- To remove a member: delete their row
 - This is your complete access control list — no other steps needed
 
 **Tab 2 — Diary entries**
@@ -196,7 +196,7 @@ Save the file.
 
 ## Part 4A — Put the App Online with GitHub Pages (Free, Public Repo)
 
-Anyone can see the HTML file and its config values, but cannot access the diary content without a Google account on your guest list.
+Anyone can see the HTML file and its config values, but cannot access the diary content without a Google account on your member list.
 
 ### Step 8A — Create a GitHub Repository
 
@@ -224,7 +224,7 @@ Anyone can see the HTML file and its config values, but cannot access the diary 
    ```
    https://yourusername.github.io/family-diary/photodiary.html
    ```
-   This is the link you share with guests.
+   This is the link you share with members.
 
 ### Step 11A — Add Your URL to Google Cloud
 
@@ -326,15 +326,15 @@ The entry appears in the grid instantly and is saved to your Google Sheet.
 
 ---
 
-## How Guests Sign In
+## How Members Sign In
 
 1. Open the app URL in any browser on any device
-2. Click **Guest** tab → **Sign in with Google**
+2. Click **Member** tab → **Sign in with Google**
 3. Sign in with the Gmail address the owner added
 4. Google may show the "This app isn't verified" warning → **Advanced → Go to app (unsafe)**
 5. The diary opens in read-only mode — tap any tile to view the full entry with photos
 
-Guests stay signed in on their device. Next visit they just tap Sign in once.
+Members stay signed in on their device. Next visit they just tap Sign in once.
 
 ---
 
@@ -349,10 +349,10 @@ Each diary is a separate HTML file with its own config block, Sheet, and Drive f
 5. The URLs are:
    - `https://yoursite/photodiary.html` — kids diary
    - `https://yoursite/travel-diary.html` — travel diary
-6. Each diary has its own independent guest list (Guests tab in its own Sheet)
+6. Each diary has its own independent member list (Members tab in its own Sheet)
 
 You only need **one Google Cloud project** for all diaries. Same Client ID everywhere.
-Just make sure all guest Gmail addresses are added to the Test Users list in Step 3.
+Just make sure all member Gmail addresses are added to the Test Users list in Step 3.
 
 ---
 
@@ -365,9 +365,9 @@ Normal. Click Advanced → Go to [app name] (unsafe). Safe to proceed.
 The Gmail address is not in the Test Users list in Google Cloud Console → OAuth consent screen.
 Add them there, then they can try again.
 
-**Guest gets "Access denied" in the app**
-Their Gmail is not in the Guests sheet tab, or they signed in with a different Google account.
-Check the spelling in the Guests tab of your spreadsheet.
+**Member gets "Access denied" in the app**
+Their Gmail is not in the Members sheet tab, or they signed in with a different Google account.
+Check the spelling in the Members tab of your spreadsheet.
 
 **"redirect_uri_mismatch" error on sign-in**
 The URL you are opening the app from is not in Authorised JavaScript origins.
@@ -396,7 +396,7 @@ Netlify: wait 30 seconds and hard-refresh.
 | OAuth Client ID | Cloud Console → APIs & Services → Credentials |
 | Spreadsheet ID | Middle part of the Google Sheet URL |
 | Drive Folder ID | End of the Drive folder URL |
-| Add/remove guests | Google Sheet → Guests tab (one Gmail per row) |
+| Add/remove members | Google Sheet → Members tab (one Gmail per row) |
 | Add users for sign-in | Cloud Console → OAuth consent screen → Test users |
 | App URL (GitHub) | `https://yourusername.github.io/reponame/photodiary.html` |
 | App URL (Netlify) | `https://yoursite.netlify.app/photodiary.html` |
