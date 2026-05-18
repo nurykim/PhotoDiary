@@ -113,8 +113,8 @@ One Gmail address per row. No header needed.
 
 ```
 grandma@gmail.com
-cousin.jiho@gmail.com
-uncle.park@gmail.com
+cousin.jenny@gmail.com
+uncle.tom@gmail.com
 ```
 
 Add a row to invite someone. Delete a row to revoke access.
