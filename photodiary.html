@@ -13,10 +13,10 @@
 // ══════════════════════════════════════════════════════════
 const DIARY_CONFIG = {
   diaryName:   "Our Family Diary",            // Displayed in the header
-  clientId:    "YOUR_CLIENT_ID.apps.googleusercontent.com",
-  sheetId:     "YOUR_SPREADSHEET_ID",
-  folderId:    "YOUR_DRIVE_FOLDER_ID",
-  ownerEmail:  "you@gmail.com",               // Your Gmail address exactly
+  clientId:    "1234567891011-whateveryousay.apps.googleusercontent.com", // paste google client auth ID
+  sheetId:     "123abcdef-abc123456", // paste your google sheet ID, not the whole URL
+  folderId:    "ABCDEFjkl123456", // paste your google drive folder ID, not the whole URL
+  ownerEmail:  "yourmail@gmail.com",               // Your Gmail address exactly
 };
 // ══════════════════════════════════════════════════════════
 </script>
@@ -76,12 +76,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .tile-ov{position:absolute;inset:0;background:rgba(0,0,0,.42);opacity:0;transition:opacity .2s;display:flex;align-items:flex-end;justify-content:flex-end;padding:5px;}
 .tile:hover .tile-ov{opacity:1;}
 .tile-ct{font-size:10px;color:rgba(255,255,255,.85);}
-.tile-lpm{position:absolute;inset:0;background:rgba(0,0,0,.9);display:none;flex-direction:column;align-items:center;justify-content:center;gap:.65rem;z-index:10;}
-.tile-lpm.open{display:flex;}
-.lpm-btn{padding:.42rem 1rem;background:none;border:1px solid rgba(255,255,255,.22);color:#fff;font-family:var(--font);font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;width:82px;text-align:center;transition:border-color .2s,color .2s;}
-.lpm-btn:hover{border-color:var(--accent);color:var(--accent);}
-.lpm-btn.del{color:#e74c3c;border-color:rgba(231,76,60,.35);}
-.lpm-btn.del:hover{border-color:#e74c3c;}
+
 .fab{position:fixed;bottom:2rem;right:2rem;width:52px;height:52px;border-radius:50%;background:var(--accent);border:none;font-size:26px;color:var(--bg);cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(0,0,0,.5);transition:background .2s,transform .15s;z-index:200;line-height:1;}
 .fab:hover{background:var(--accent2);transform:scale(1.06);}
 .load-more{text-align:center;padding:2rem;}
@@ -255,7 +250,18 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 <div class="viewer" id="viewer">
   <div class="v-top">
     <div class="v-meta"><div class="v-date" id="v-date"></div><div class="v-title" id="v-title"></div></div>
-    <button class="v-close" onclick="closeViewer()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    <div style="display:flex;align-items:center;gap:.5rem;position:relative;">
+      <div id="v-menu-wrap" style="position:relative;display:none;">
+        <button class="v-close" id="v-menu-btn" onclick="toggleViewerMenu()" title="Options">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>
+        </button>
+        <div id="v-menu-drop" style="display:none;position:absolute;top:38px;right:0;background:var(--surface);border:1px solid var(--border2);min-width:120px;z-index:20;padding:.3rem 0;">
+          <button onclick="viewerEdit()" style="display:block;width:100%;text-align:left;padding:.55rem 1rem;background:none;border:none;color:var(--text);font-family:var(--font);font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text)'">Edit</button>
+          <button onclick="viewerDelete()" style="display:block;width:100%;text-align:left;padding:.55rem 1rem;background:none;border:none;color:#e74c3c;font-family:var(--font);font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;" onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='1'">Delete</button>
+        </div>
+      </div>
+      <button class="v-close" onclick="closeViewer()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
   </div>
   <div class="v-body">
     <button class="v-nav prev" id="v-prev" onclick="vNav(-1)">‹</button>
@@ -272,11 +278,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 <div class="modal-bd" id="post-modal">
   <div class="modal">
     <div class="modal-h" id="modal-h">New Entry</div>
-    <div class="mfield"><label>Date</label><input type="date" id="p-date" /></div>
-    <div class="mfield"><label>Title</label><input type="text" id="p-title" placeholder="A short title for this entry" /></div>
-    <div class="mfield"><label>Caption / Diary text</label><textarea id="p-caption" rows="4" placeholder="Write your memory here…"></textarea></div>
+    <div class="mfield"><label for="p-date">Date</label><input type="date" id="p-date" name="p-date" /></div>
+    <div class="mfield"><label for="p-title">Title</label><input type="text" id="p-title" name="p-title" placeholder="A short title for this entry" /></div>
+    <div class="mfield"><label for="p-caption">Caption / Diary text</label><textarea id="p-caption" name="p-caption" rows="4" placeholder="Write your memory here…"></textarea></div>
     <div class="mfield">
-      <label>Photos &amp; Videos</label>
+      <div class="field-group-label" style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--text2);margin-bottom:.42rem;">Photos &amp; Videos</div>
       <div class="photo-rows" id="photo-rows"></div>
       <div class="add-row-btns" style="margin-top:.45rem;">
         <button class="add-row-btn" onclick="openPicker()">↑ Pick from Google Photos</button>
@@ -295,18 +301,24 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 <div class="picker-bd" id="picker-bd">
   <div class="picker">
     <div class="picker-top">
-      <h3>Google Photos — Camera Roll</h3>
+      <h3>Google Photos Picker</h3>
       <button class="v-close" onclick="closePicker()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
     </div>
-    <div class="picker-body">
-      <div class="picker-grid" id="picker-grid"></div>
-      <div class="picker-status" id="picker-status"></div>
+    <div class="picker-body" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:260px;gap:1.2rem;padding:2rem;">
+      <div id="picker-instructions" style="text-align:center;color:var(--text2);font-size:13px;line-height:1.8;max-width:360px;">
+        Google Photos will open in a new window.<br>
+        Select your photos there, then click <strong style="color:var(--accent);">Done</strong> in that window.<br>
+        This dialog will update automatically.
+      </div>
+      <div id="picker-status" style="font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);text-align:center;"></div>
+      <div id="picker-preview" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:480px;"></div>
     </div>
     <div class="picker-bottom">
-      <span class="picker-ct" id="picker-ct">0 selected</span>
+      <span class="picker-ct" id="picker-ct">No photos selected yet</span>
       <div style="display:flex;gap:.6rem;">
         <button class="btn-outline" onclick="closePicker()">Cancel</button>
-        <button class="btn-primary" onclick="confirmPicker()">Add Selected</button>
+        <button class="btn-primary" id="picker-reopen-btn" onclick="reopenPickerWindow()" style="display:none;">Reopen Window</button>
+        <button class="btn-primary" id="picker-add-btn" onclick="confirmPicker()" style="display:none;">Add to Entry</button>
       </div>
     </div>
   </div>
@@ -325,10 +337,11 @@ const S={
   vPost:null, vIdx:0, editIdx:null,
   lpmTile:null, lpmTimer:null, settingsOpen:false, theme:'dark',
   pickerItems:[], pickerSel:[], pickerNextPage:null, pickerBusy:false,
+  pickerSession:null, pickerPollTimer:null, pickerWin:null, pickerDriveIds:[],
   urlCache:{}
 };
 const K={sess:'pd_sess_'+btoa(DIARY_CONFIG.sheetId||'x').slice(0,8), theme:'pd_theme'};
-const SCOPES=['https://www.googleapis.com/auth/photoslibrary.readonly','https://www.googleapis.com/auth/spreadsheets','https://www.googleapis.com/auth/drive.file','email','profile'].join(' ');
+const SCOPES=['https://www.googleapis.com/auth/photospicker.mediaitems.readonly','https://www.googleapis.com/auth/spreadsheets','https://www.googleapis.com/auth/drive.file','email','profile'].join(' ');
 const MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MOS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -373,18 +386,29 @@ async function handleToken(resp){
     S.isOwner=true; saveSession(); goMain();
   } else {
     setErr('Verifying access…');
-    const list=await fetchMemberList();
+    let list=[];
+    try{list=await fetchMemberList();}
+    catch(e){setErr('Could not verify access: '+e.message);S.token=null;return;}
     if(list.includes(S.email)){S.isOwner=false;saveSession();goMain();}
-    else{setErr('Access denied. Ask the owner to add your Gmail to the member list.');S.token=null;}
+    else{setErr('Access denied — '+S.email+' is not on the member list. Ask the owner to add your Gmail to the Members tab in the diary spreadsheet.');S.token=null;}
   }
 }
 
 async function fetchMemberList(){
-  if(!DIARY_CONFIG.sheetId||!S.token)return[];
-  try{
-    const d=await api(`https://sheets.googleapis.com/v4/spreadsheets/${DIARY_CONFIG.sheetId}/values/Members!A:A`);
-    return(d.values||[]).flat().map(e=>e.toLowerCase().trim());
-  }catch{return[];}
+  if(!DIARY_CONFIG.sheetId){throw new Error('No spreadsheet configured.');}
+  if(!S.token){throw new Error('No auth token.');}
+  // Fetch with detailed error surfacing so silent failures don't masquerade as "not on list"
+  const url='https://sheets.googleapis.com/v4/spreadsheets/'+DIARY_CONFIG.sheetId+'/values/Members!A:A';
+  const r=await fetch(url,{headers:{Authorization:'Bearer '+S.token}});
+  if(r.status===403||r.status===401){
+    throw new Error('The diary spreadsheet is not shared with this Google account. The owner needs to share the spreadsheet (view access) with members, or make it readable by anyone with the link.');
+  }
+  if(!r.ok){
+    const t=await r.text().catch(()=>'');
+    throw new Error('Could not read member list ('+r.status+'). '+t.slice(0,120));
+  }
+  const d=await r.json();
+  return(d.values||[]).flat().map(e=>e.toLowerCase().trim());
 }
 
 function startSignIn(role){
@@ -471,8 +495,8 @@ const isDirect=id=>id&&(id.startsWith('http://')||id.startsWith('https://'));
 const isDrive=id=>id&&/^[a-zA-Z0-9_-]{25,33}$/.test(id)&&!isDemo(id);
 const isPhotos=id=>id&&/^[a-zA-Z0-9_-]{34,}$/.test(id)&&!isDemo(id)&&!isDirect(id);
 function demoUrl(id,t){const s=DS[id]||99;return t?`https://picsum.photos/seed/${s}/300/300`:`https://picsum.photos/seed/${s}/1200/900`;}
-function driveThumb(id){return`https://drive.google.com/thumbnail?id=${id}&sz=w300`;}
-function driveView(id){return`https://drive.google.com/uc?export=view&id=${id}`;}
+function driveThumb(id){return`https://drive.google.com/thumbnail?id=${id}&sz=w400`;}
+function driveView(id){return`https://drive.google.com/thumbnail?id=${id}&sz=w1600`;}
 
 async function resolveUrl(id,thumb=false){
   if(!id)return'';
@@ -485,11 +509,10 @@ async function resolveUrl(id,thumb=false){
     return thumb?driveThumb(id):driveView(id);
   }
   if(!S.token)return'';
-  try{
-    const d=await api(`https://photoslibrary.googleapis.com/v1/mediaItems/${id}`);
-    S.urlCache[id]={url:d.baseUrl,exp:Date.now()+55*60*1000,isP:true,mime:d.mimeType||''};
-    return thumb?d.baseUrl+'=w300-h300-c':d.baseUrl+'=w1600';
-  }catch{return'';}
+  // Note: photoslibrary.googleapis.com/v1/mediaItems is no longer available.
+  // Items selected via the Google Photos Picker are cached at pick-time.
+  // Uncached Photos IDs from old entries cannot be resolved; return empty.
+  return'';
 }
 
 function thumbSync(id){
@@ -516,16 +539,11 @@ function renderGrid(){
     groups[k].forEach(p=>{
       const thumb=thumbSync(p.mediaIds?.[0]),n=(p.mediaIds||[]).length;
       html+=`<div class="tile" data-i="${p._i}"
-        onmousedown="lpStart(event,${p._i})" onmouseup="lpCancel()" onmouseleave="lpCancel()"
-        ontouchstart="lpStart(event,${p._i})" ontouchend="lpCancel()" ontouchmove="lpCancel()"
+
         onclick="openViewer(${p._i})">
         ${thumb?`<img src="${esc(thumb)}" loading="lazy" onerror="this.style.display='none'" alt="${esc(p.title)}" />`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:11px;">…</div>`}
         <div class="tile-ov">${n>1?`<span class="tile-ct">${n}</span>`:''}</div>
-        ${S.isOwner?`<div class="tile-lpm" id="lpm-${p._i}">
-          <button class="lpm-btn" onclick="event.stopPropagation();editPost(${p._i})">Edit</button>
-          <button class="lpm-btn del" onclick="event.stopPropagation();deletePost(${p._i})">Delete</button>
-          <button class="lpm-btn" onclick="event.stopPropagation();lpClose()">Cancel</button>
-        </div>`:''}
+
       </div>`;
     });
     html+='</div>';
@@ -543,14 +561,31 @@ function loadMore(){S.loaded=Math.min(S.loaded+S.batchSize,S.posts.length);rende
 // ══════════════════════════════════════════
 //  LONG PRESS
 // ══════════════════════════════════════════
-function lpStart(e,i){if(!S.isOwner)return;lpCancel();S.lpmTimer=setTimeout(()=>{e.preventDefault();lpClose();const m=document.getElementById('lpm-'+i);if(m){m.classList.add('open');S.lpmTile=i;}},680);}
-function lpCancel(){clearTimeout(S.lpmTimer);S.lpmTimer=null;}
-function lpClose(){if(S.lpmTile!==null){const m=document.getElementById('lpm-'+S.lpmTile);if(m)m.classList.remove('open');S.lpmTile=null;}}
+function lpClose(){}// kept for compatibility
+function toggleViewerMenu(){
+  const drop=document.getElementById('v-menu-drop');
+  drop.style.display=drop.style.display==='none'?'block':'none';
+}
+function viewerEdit(){
+  document.getElementById('v-menu-drop').style.display='none';
+  const i=S.posts.indexOf(S.vPost);
+  if(i!==-1)editPost(i);
+}
+function viewerDelete(){
+  document.getElementById('v-menu-drop').style.display='none';
+  const i=S.posts.indexOf(S.vPost);
+  if(i!==-1)deletePost(i);
+}
 
 // ══════════════════════════════════════════
 //  VIEWER
 // ══════════════════════════════════════════
-function openViewer(i){if(S.lpmTile!==null){lpClose();return;}S.vPost=S.posts[i];S.vIdx=0;renderViewer();document.getElementById('viewer').classList.add('open');}
+function openViewer(i){
+  S.vPost=S.posts[i];S.vIdx=0;renderViewer();
+  document.getElementById('viewer').classList.add('open');
+  const wrap=document.getElementById('v-menu-wrap');
+  if(wrap)wrap.style.display=S.isOwner?'block':'none';
+}
 async function renderViewer(){
   const p=S.vPost,idx=S.vIdx,ids=p.mediaIds||[],D=new Date(p.date+'T00:00:00');
   document.getElementById('v-date').textContent=`${MOS[D.getMonth()]} ${D.getDate()}, ${D.getFullYear()}`;
@@ -569,7 +604,7 @@ async function renderViewer(){
 }
 function vNav(d){S.vIdx=Math.max(0,Math.min((S.vPost.mediaIds||[]).length-1,S.vIdx+d));renderViewer();}
 function vJump(i){S.vIdx=i;renderViewer();}
-function closeViewer(){document.getElementById('viewer').classList.remove('open');}
+function closeViewer(){document.getElementById('viewer').classList.remove('open');document.getElementById('v-menu-drop').style.display='none';}
 document.addEventListener('keydown',e=>{
   if(!document.getElementById('viewer').classList.contains('open'))return;
   if(e.key==='ArrowLeft')vNav(-1);if(e.key==='ArrowRight')vNav(1);if(e.key==='Escape')closeViewer();
@@ -586,7 +621,7 @@ function openNewPost(){
   document.getElementById('modal-h').textContent='New Entry';
   document.getElementById('p-date').value=new Date().toISOString().split('T')[0];
   document.getElementById('p-title').value='';document.getElementById('p-caption').value='';
-  document.getElementById('photo-rows').innerHTML='';addPhotoRow('');
+  document.getElementById('photo-rows').innerHTML='';
   document.getElementById('post-modal').classList.add('open');
 }
 function editPost(i){
@@ -596,7 +631,7 @@ function editPost(i){
   document.getElementById('p-title').value=p.title||'';
   document.getElementById('p-caption').value=p.caption||'';
   document.getElementById('photo-rows').innerHTML='';
-  (p.mediaIds?.length?p.mediaIds:['']).forEach(id=>addPhotoRow(id));
+  (p.mediaIds||[]).filter(id=>id).forEach(id=>addPhotoRow(id));
   document.getElementById('post-modal').classList.add('open');
 }
 function closeModal(){document.getElementById('post-modal').classList.remove('open');}
@@ -604,7 +639,8 @@ function closeModal(){document.getElementById('post-modal').classList.remove('op
 function addPhotoRow(val){
   const rows=document.getElementById('photo-rows'),row=document.createElement('div');
   row.className='photo-row';
-  row.innerHTML=`<input type="text" placeholder="Google Photos/Drive URL, or any image URL" value="${esc(val)}" oninput="previewRow(this)" /><img class="pthumb" /><button class="rem-btn" onclick="this.parentElement.remove()" title="Remove">×</button>`;
+  const rowId='photo-url-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
+  row.innerHTML=`<input type="text" id="${rowId}" name="${rowId}" placeholder="Google Photos/Drive URL, or any image URL" value="${esc(val)}" oninput="previewRow(this)" /><img class="pthumb" /><button class="rem-btn" onclick="this.parentElement.remove()" title="Remove">×</button>`;
   rows.appendChild(row);if(val)row.querySelector('input').dispatchEvent(new Event('input'));
 }
 
@@ -673,54 +709,200 @@ async function deletePost(i){
 
 async function writeSheet(){
   if(!DIARY_CONFIG.sheetId||!S.token)return;
+  const sid=DIARY_CONFIG.sheetId;
+  // First clear the entire Posts sheet so deleted rows don't linger below the new data
+  await api('https://sheets.googleapis.com/v4/spreadsheets/'+sid+'/values/Posts!A1:Z1000:clear',
+    {method:'POST',headers:{'Content-Type':'application/json'}});
   const header=['Date','Title','Caption','Media1','Media2','Media3','Media4','Media5','Media6','Media7','Media8','Media9','Media10'];
   const values=[header,...S.posts.map(p=>[p.date,p.title,p.caption,...(p.mediaIds||[])])];
-  await api(`https://sheets.googleapis.com/v4/spreadsheets/${DIARY_CONFIG.sheetId}/values/Posts!A1:Z?valueInputOption=RAW`,
+  await api('https://sheets.googleapis.com/v4/spreadsheets/'+sid+'/values/Posts!A1:Z?valueInputOption=RAW',
     {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({values})});
 }
 
 // ══════════════════════════════════════════
-//  PICKER
+//  PICKER  (Google Photos Picker API v1)
 // ══════════════════════════════════════════
 async function openPicker(){
   if(!S.token){toast('Sign in first.');return;}
-  S.pickerItems=[];S.pickerSel=[];S.pickerNextPage=null;
-  document.getElementById('picker-grid').innerHTML='';
-  document.getElementById('picker-ct').textContent='0 selected';
-  document.getElementById('picker-status').textContent='';
+
+  // Reset UI
+  document.getElementById('picker-status').textContent='Creating session…';
+  document.getElementById('picker-ct').textContent='No photos selected yet';
+  document.getElementById('picker-preview').innerHTML='';
+  document.getElementById('picker-add-btn').style.display='none';
+  document.getElementById('picker-reopen-btn').style.display='none';
+  document.getElementById('picker-instructions').style.display='block';
   document.getElementById('picker-bd').classList.add('open');
-  await loadPickerPage();
-}
-async function loadPickerPage(){
-  if(S.pickerBusy)return;S.pickerBusy=true;
-  document.getElementById('picker-status').textContent='Loading…';
+
   try{
-    let url='https://photoslibrary.googleapis.com/v1/mediaItems?pageSize=60';
-    if(S.pickerNextPage)url+='&pageToken='+encodeURIComponent(S.pickerNextPage);
-    const d=await api(url);const items=d.mediaItems||[];S.pickerNextPage=d.nextPageToken||null;
-    items.forEach(item=>{
-      S.pickerItems.push(item);
-      S.urlCache[item.id]={url:item.baseUrl,exp:Date.now()+55*60*1000,isP:true,mime:item.mimeType||''};
-      const tile=document.createElement('div');tile.className='ptile';tile.dataset.id=item.id;
-      tile.innerHTML=`<img src="${esc(item.baseUrl+'=w150-h150-c')}" loading="lazy" />`;
-      tile.onclick=()=>togglePick(item.id,tile);
-      document.getElementById('picker-grid').appendChild(tile);
-    });
-    const st=document.getElementById('picker-status');
-    if(S.pickerNextPage)st.innerHTML=`<button class="btn-outline" onclick="loadPickerPage()" style="margin:.5rem auto;display:inline-block;">Load more</button>`;
-    else if(!items.length)st.textContent='No photos found.';
-    else st.textContent='';
-  }catch(e){document.getElementById('picker-status').innerHTML=`<span style="color:#e74c3c;">Error: ${esc(e.message)}</span>`;}
-  S.pickerBusy=false;
+    // 1. Create a picker session
+    const session=await api('https://photospicker.googleapis.com/v1/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+    S.pickerSession=session;
+
+    // 2. Open the picker URI in a popup
+    openPickerWindow(session.pickerUri);
+
+    // 3. Start polling for completion
+    pickerPoll();
+
+  }catch(e){
+    document.getElementById('picker-status').textContent='Error: '+e.message;
+  }
 }
-function togglePick(id,tile){
-  const idx=S.pickerSel.indexOf(id);
-  if(idx===-1){S.pickerSel.push(id);tile.classList.add('sel');}
-  else{S.pickerSel.splice(idx,1);tile.classList.remove('sel');}
-  document.getElementById('picker-ct').textContent=S.pickerSel.length+' selected';
+
+function openPickerWindow(uri){
+  const w=600,h=700,left=Math.round((screen.width-w)/2),top=Math.round((screen.height-h)/2);
+  S.pickerWin=window.open(uri,'gpicker',`width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`);
+  if(!S.pickerWin){
+    document.getElementById('picker-status').textContent='Popup blocked — please allow popups for this site.';
+    document.getElementById('picker-reopen-btn').style.display='inline-block';
+  }
 }
-function confirmPicker(){S.pickerSel.forEach(id=>addPhotoRow(id));closePicker();}
-function closePicker(){document.getElementById('picker-bd').classList.remove('open');}
+
+function reopenPickerWindow(){
+  if(!S.pickerSession?.pickerUri)return;
+  openPickerWindow(S.pickerSession.pickerUri);
+}
+
+function pickerPoll(){
+  clearInterval(S.pickerPollTimer);
+  S.pickerPollTimer=setInterval(async()=>{
+    if(!S.pickerSession)return;
+    try{
+      const sess=await api('https://photospicker.googleapis.com/v1/sessions/'+S.pickerSession.id);
+      S.pickerSession=sess;
+      if(sess.mediaItemsSet){
+        clearInterval(S.pickerPollTimer);
+        S.pickerPollTimer=null;
+        // Update instructions — cannot close cross-origin popup programmatically
+        document.getElementById('picker-instructions').innerHTML=
+          '<strong style="color:var(--accent);">✓ Selection received!</strong><br>'+
+          'Copying photos to your diary folder…<br>'+
+          '<small style="color:var(--text3);">You can close the Google Photos window.</small>';
+        document.getElementById('picker-instructions').style.display='block';
+        await loadPickerResults();
+      }
+    }catch(e){
+      console.warn('Picker poll:',e.message);
+    }
+  },2000);
+}
+
+// Copy a single photo to Drive via multipart upload, return Drive file ID
+async function copyPhotoToDrive(baseUrl,mimeType,filename){
+  // Fetch the image bytes using the auth token
+  const imgResp=await fetch(baseUrl+'=w1600',{headers:{Authorization:'Bearer '+S.token}});
+  if(!imgResp.ok)throw new Error('Fetch photo failed: '+imgResp.status);
+  const blob=await imgResp.blob();
+
+  // Multipart upload to Drive in the diary folder
+  const meta={name:filename,mimeType:mimeType||'image/jpeg',parents:DIARY_CONFIG.folderId?[DIARY_CONFIG.folderId]:[]};
+  const boundary='-------diaryupload'+Date.now();
+  const CRLF='\r\n';
+  const metaPart='--'+boundary+CRLF+'Content-Type: application/json; charset=UTF-8'+CRLF+CRLF+JSON.stringify(meta)+CRLF;
+  const endPart=CRLF+'--'+boundary+'--';
+  const bodyArr=[metaPart,'--'+boundary+CRLF+'Content-Type:'+(mimeType||'image/jpeg')+CRLF+CRLF,blob,endPart];
+  const body=new Blob(bodyArr);
+
+  const resp=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{
+    method:'POST',
+    headers:{Authorization:'Bearer '+S.token,'Content-Type':'multipart/related; boundary='+boundary},
+    body
+  });
+  if(!resp.ok){const t=await resp.text();throw new Error('Drive upload failed: '+resp.status+' '+t);}
+  const j=await resp.json();
+  // Make the file readable by anyone with the link so <img> tags work
+  await fetch('https://www.googleapis.com/drive/v3/files/'+j.id+'/permissions',{
+    method:'POST',
+    headers:{Authorization:'Bearer '+S.token,'Content-Type':'application/json'},
+    body:JSON.stringify({role:'reader',type:'anyone'})
+  });
+  return j.id;
+}
+
+async function loadPickerResults(){
+  document.getElementById('picker-status').textContent='';
+  try{
+    const sid=S.pickerSession.id;
+    const d=await api('https://photospicker.googleapis.com/v1/mediaItems?sessionId='+encodeURIComponent(sid)+'&pageSize=100');
+    const items=(d.mediaItems||[]);
+    S.pickerItems=items;
+
+    const n=items.length;
+    if(n===0){
+      document.getElementById('picker-status').textContent='No photos selected. Try again.';
+      document.getElementById('picker-reopen-btn').style.display='inline-block';
+      return;
+    }
+
+    // Copy each photo to Drive and collect Drive IDs
+    const preview=document.getElementById('picker-preview');
+    preview.innerHTML='';
+    document.getElementById('picker-status').textContent='Copying '+n+' photo'+(n!==1?'s':'')+' to Drive…';
+
+    const driveIds=[];
+    for(let i=0;i<items.length;i++){
+      const item=items[i];
+      const mf=item.mediaFile||{};
+      const baseUrl=mf.baseUrl||'';
+      const mime=mf.mimeType||'image/jpeg';
+      const ext=mime.includes('video')?'.mp4':mime.includes('png')?'.png':'.jpg';
+      const fname='diary-'+(item.id||'photo').slice(0,8)+'-'+Date.now()+ext;
+      document.getElementById('picker-status').textContent='Copying photo '+(i+1)+' of '+n+'…';
+      try{
+        const driveId=await copyPhotoToDrive(baseUrl,mime,fname);
+        driveIds.push(driveId);
+        // Show Drive thumbnail immediately
+        const img=document.createElement('img');
+        img.src=driveThumb(driveId);
+        img.style.cssText='width:80px;height:80px;object-fit:cover;border:1px solid var(--border2);';
+        img.onerror=function(){img.style.background='var(--surface2)';};
+        preview.appendChild(img);
+      }catch(err){
+        console.error('Copy failed for item',i,err);
+        document.getElementById('picker-status').textContent='Failed on photo '+(i+1)+': '+err.message;
+      }
+    }
+
+    S.pickerDriveIds=driveIds;
+    document.getElementById('picker-ct').textContent=driveIds.length+' photo'+(driveIds.length!==1?'s':'')+' ready';
+    document.getElementById('picker-status').textContent='';
+    if(driveIds.length>0)document.getElementById('picker-add-btn').style.display='inline-block';
+
+  }catch(e){
+    document.getElementById('picker-status').textContent='Error: '+e.message;
+    console.error('loadPickerResults error:',e);
+  }
+}
+
+async function confirmPicker(){
+  const ids=S.pickerDriveIds||[];
+  if(!ids.length){closePicker();return;}
+  // Remove any empty rows before adding picker photos
+  document.querySelectorAll('#photo-rows .photo-row').forEach(function(row){
+    if(!row.querySelector('input').value.trim())row.remove();
+  });
+  ids.forEach(function(driveId){addPhotoRow(driveId);});
+  // Clean up the Picker session
+  try{await api('https://photospicker.googleapis.com/v1/sessions/'+S.pickerSession.id,{method:'DELETE'});}catch{}
+  S.pickerSession=null;
+  S.pickerItems=[];
+  S.pickerDriveIds=[];
+  closePicker();
+}
+
+function closePicker(){
+  clearInterval(S.pickerPollTimer);S.pickerPollTimer=null;
+  // Do NOT attempt pickerWin.close() — blocked by COOP cross-origin policy
+  S.pickerWin=null;
+  // Delete session if abandoned
+  if(S.pickerSession){
+    const sid=S.pickerSession.id;
+    S.pickerSession=null;
+    api(`https://photospicker.googleapis.com/v1/sessions/${sid}`,{method:'DELETE'}).catch(()=>{});
+  }
+  document.getElementById('picker-bd').classList.remove('open');
+}
 
 // ══════════════════════════════════════════
 //  THEME / SETTINGS / SIGN OUT
@@ -750,6 +932,12 @@ let _st=null;
 function toast(msg){const b=document.getElementById('status-bar');b.textContent=msg;b.classList.add('show');clearTimeout(_st);_st=setTimeout(()=>b.classList.remove('show'),3000);}
 document.getElementById('post-modal').addEventListener('click',e=>{if(e.target===document.getElementById('post-modal'))closeModal();});
 document.getElementById('picker-bd').addEventListener('click',e=>{if(e.target===document.getElementById('picker-bd'))closePicker();});
+document.addEventListener('click',e=>{
+  const drop=document.getElementById('v-menu-drop');
+  const btn=document.getElementById('v-menu-btn');
+  if(drop&&btn&&!btn.contains(e.target)&&!drop.contains(e.target))drop.style.display='none';
+});
+
 </script>
 </body>
 </html>
